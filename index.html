@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Derivadas</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.1/math.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: #0f172a;
+  color: #e2e8f0;
+  min-height: 100vh;
+  padding: 40px 20px;
+  line-height: 1.5;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  background: #1e293b;
+  border-radius: 15px;
+  padding: 32px;
+}
+
+h1 {
+  color: #f1f5f9;
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.subtitulo {
+  color: #94a3b8;
+  font-size: 14px;
+  margin-bottom: 26px;
+}
+
+label {
+  display: block;
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 14px 16px;
+  font-size: 16px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #e2e8f0;
+  outline: none;
+}
+input[type="text"]:focus { border-color: #2563eb; }
+input[type="text"]::placeholder { color: #475569; }
+
+button {
+  width: 100%;
+  margin-top: 14px;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #fff;
+  background: #2563eb;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+button:hover { background: #1d4ed8; }
+
+.ejemplos {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ejemplo {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 6px 14px;
+  font-size: 13px;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+.ejemplo:hover { border-color: #2563eb; color: #fff; }
+
+#resultado { margin-top: 26px; }
+
+.resultado-ok {
+  background: #0f172a;
+  border: 1px solid #22c55e;
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 22px;
+}
+.resultado-ok .etq {
+  color: #22c55e;
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+.resultado-ok .val {
+  color: #f1f5f9;
+  font-size: 22px;
+  word-break: break-all;
+}
+
+.caja-error {
+  background: #0f172a;
+  border: 1px solid #ef4444;
+  border-radius: 10px;
+  padding: 16px 20px;
+  color: #fca5a5;
+  font-size: 14px;
+}
+.caja-error code {
+  background: #1e293b;
+  padding: 1px 6px;
+  border-radius: 5px;
+  color: #e2e8f0;
+}
+
+.titulo-pasos {
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+
+#pasos { display: flex; flex-direction: column; gap: 10px; }
+
+.paso {
+  background: #fff;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.paso .num {
+  min-width: 28px; height: 28px;
+  border-radius: 50%;
+  background: #2563eb;
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: bold;
+  flex-shrink: 0;
+}
+.paso .nombre {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+.paso .detalle {
+  color: #0f172a;
+  font-size: 15px;
+  word-break: break-word;
+}
+
+.aviso {
+  color: #64748b;
+  text-align: center;
+  padding: 16px;
+  font-size: 14px;
+}
+
+.pie {
+  text-align: center;
+  margin-top: 26px;
+  font-size: 12px;
+  color: #64748b;
+}
+.pie span { color: #60a5fa; font-weight: bold; }
+
+@media (max-width: 600px) {
+  .container { padding: 20px; }
+  h1 { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>&part; Calculadora de Derivadas</h1>
+  <p class="subtitulo">Cálculo diferencial · paso a paso</p>
+
+  <label for="campo-fx">Función f(x)</label>
+  <input type="text" id="campo-fx" placeholder="x^3 + 4*x - sin(x)" autocomplete="off" spellcheck="false">
+  <button onclick="calcularDerivada()">Calcular derivada</button>
+
+  <div class="ejemplos">
+    <span class="ejemplo" data-expr="x^3 - 2*x + 1">x³ − 2x + 1</span>
+    <span class="ejemplo" data-expr="sin(x) * cos(x)">sin · cos</span>
+    <span class="ejemplo" data-expr="exp(x) + log(x)">eˣ + ln x</span>
+    <span class="ejemplo" data-expr="x^4 / (x^2 + 1)">x⁴/(x²+1)</span>
+    <span class="ejemplo" data-expr="sqrt(x) + tan(x)">√x + tan x</span>
+    <span class="ejemplo" data-expr="asin(x) * x^2">arcsin · x²</span>
+  </div>
+
+  <div id="resultado">
+    <div class="aviso">Escribe una función arriba y presiona calcular para ver el proceso completo.</div>
+  </div>
+  <div id="pasos"></div>
+
+  <div class="pie">hecho por <span>Dulce María Rojas Rayas</span></div>
+</div>
+
+<script>
+(function() {
+
+  const REGLAS_FN = {
+    sin:  (a, c, r) => ['sin',    `cos(${a})${c} = ${r}`],
+    cos:  (a, c, r) => ['cos',    `−sin(${a})${c} = ${r}`],
+    tan:  (a, c, r) => ['tan',    `sec²(${a})${c} = ${r}`],
+    log:  (a, c, r) => ['ln',     `1/(${a})${c} = ${r}`],
+    ln:   (a, c, r) => ['ln',     `1/(${a})${c} = ${r}`],
+    exp:  (a, c, r) => ['exp',    `e^(${a})${c} = ${r}`],
+    sqrt: (a, c, r) => ['√',      `1/(2·√(${a}))${c} = ${r}`],
+    asin: (a, c, r) => ['arcsin', `1/√(1−(${a})²)${c} = ${r}`],
+    acos: (a, c, r) => ['arccos', `−1/√(1−(${a})²)${c} = ${r}`],
+    atan: (a, c, r) => ['arctan', `1/(1+(${a})²)${c} = ${r}`],
+  };
+
+  function extraerPasos(nodo) {
+    const lista = [];
+
+    function visitar(nd) {
+      if (!nd) return;
+
+      const tipo = nd.type;
+      const op   = nd.op;
+
+      if (tipo === 'OperatorNode' && (op === '+' || op === '-')) {
+        const izq = math.derivative(nd.args[0], 'x').toString();
+        const der = nd.args[1] ? math.derivative(nd.args[1], 'x').toString() : null;
+        if (der) lista.push(['Suma / Resta', `(${izq}) ${op} (${der})`]);
+        nd.args.forEach(visitar);
+        return;
+      }
+
+      if (tipo === 'OperatorNode' && op === '*') {
+        const [izq, der] = nd.args.map(a => a.toString());
+        const [dIzq, dDer] = nd.args.map(a => math.derivative(a, 'x').toString());
+        lista.push(['Producto', `(${dIzq})·(${der}) + (${izq})·(${dDer})`]);
+        nd.args.forEach(visitar);
+        return;
+      }
+
+      if (tipo === 'OperatorNode' && op === '/') {
+        const [num, den] = nd.args.map(a => a.toString());
+        const [dNum, dDen] = nd.args.map(a => math.derivative(a, 'x').toString());
+        lista.push(['Cociente', `[(${dNum})·(${den}) − (${num})·(${dDen})] / (${den})²`]);
+        nd.args.forEach(visitar);
+        return;
+      }
+
+      if (tipo === 'OperatorNode' && op === '^') {
+        const base  = nd.args[0].toString();
+        const expo  = nd.args[1].toString();
+        const deriv = math.derivative(nd, 'x').toString();
+        if (/x/.test(base) || /x/.test(expo))
+          lista.push(['Potencia', `(${base})^${expo} → ${deriv}`]);
+        return;
+      }
+
+      if (tipo === 'FunctionNode') {
+        const argStr  = nd.args[0].toString();
+        const dArgStr = math.derivative(nd.args[0], 'x').toString();
+        const derivFn = math.derivative(nd, 'x').toString();
+        const cadena  = dArgStr !== '1' ? ` · (${dArgStr})` : '';
+        const regla   = REGLAS_FN[nd.name];
+        if (regla) lista.push(regla(argStr, cadena, derivFn));
+        if (nd.args[0].type !== 'SymbolNode') visitar(nd.args[0]);
+        return;
+      }
+
+      if (tipo === 'ConstantNode' && Number(nd.value) !== 0) {
+        lista.push(['Constante', `${nd.value} → 0`]);
+        return;
+      }
+
+      if (tipo === 'SymbolNode' && nd.name === 'x') return;
+      if (nd.args) nd.args.forEach(visitar);
+    }
+
+    visitar(nodo);
+
+    const claves = new Set();
+    return lista.filter(([nombre, detalle]) => {
+      const clave = nombre + detalle;
+      if (claves.has(clave)) return false;
+      claves.add(clave);
+      return true;
+    });
+  }
+
+  function tarjetaPaso(indice, nombre, detalle) {
+    return `
+      <div class="paso">
+        <div class="num">${String(indice).padStart(2,'0')}</div>
+        <div>
+          <div class="nombre">${nombre}</div>
+          <div class="detalle">${detalle}</div>
+        </div>
+      </div>`;
+  }
+
+  function calcularDerivada() {
+    const expresion = document.getElementById('campo-fx').value.trim();
+    const resultado = document.getElementById('resultado');
+    const pasos     = document.getElementById('pasos');
+
+    if (!expresion) {
+      resultado.innerHTML = `<div class="caja-error">⚠️ Escribe una función primero, por ejemplo: <code>x^2 + 3*x</code></div>`;
+      pasos.innerHTML = '';
+      return;
+    }
+
+    try {
+      const arbol    = math.parse(expresion);
+      const derivada = math.derivative(arbol, 'x').toString();
+      const listaPasos = extraerPasos(arbol);
+
+      resultado.innerHTML = `
+        <div class="resultado-ok">
+          <div class="etq">Derivada obtenida</div>
+          <div class="val">f ′(x) = ${derivada}</div>
+        </div>
+        <div class="titulo-pasos">Proceso paso a paso</div>`;
+
+      let contenido = tarjetaPaso(1, 'Función recibida', `f(x) = ${expresion}`);
+
+      if (listaPasos.length > 0) {
+        listaPasos.forEach(([nom, det], idx) => {
+          contenido += tarjetaPaso(idx + 2, nom, det);
+        });
+        contenido += tarjetaPaso(listaPasos.length + 2, 'Resultado final', `f′(x) = ${derivada}`);
+      } else {
+        contenido += tarjetaPaso(2, 'Derivada directa', `f′(x) = ${derivada}`);
+      }
+
+      pasos.innerHTML = contenido;
+
+    } catch (_) {
+      resultado.innerHTML = `<div class="caja-error">😅 Expresión inválida. Prueba: <code>x^2</code>, <code>sin(x)</code>, <code>3*x+1</code></div>`;
+      pasos.innerHTML = '';
+    }
+  }
+
+  window.calcularDerivada = calcularDerivada;
+
+  document.getElementById('campo-fx').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') calcularDerivada();
+  });
+
+  document.querySelectorAll('.ejemplo').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      const campo = document.getElementById('campo-fx');
+      campo.value = this.dataset.expr;
+      campo.focus();
+    });
+  });
+
+})();
+</script>
+</body>
+</html>
